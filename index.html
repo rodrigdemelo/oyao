@@ -57,7 +57,8 @@
 
     .logo-papercut-flat svg,
     .logo-papercut-flat path,
-    .logo-papercut-flat polygon {
+    .logo-papercut-flat polygon,
+    .logo-papercut-flat circle {
       filter: none !important;
     }
 
@@ -96,45 +97,48 @@
     class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-[88vw] max-w-[540px] sm:max-w-[620px] pointer-events-none flex items-center justify-center select-none"
   >
     <div id="hero-logo-inner" class="logo-papercut-flat w-full flex items-center justify-center">
-      <!-- SVG com os recortes facetados geométricos da tipografia Lacabeza -->
+      <!-- SVG poligonal fiel à tipografia da imagem de referência (OYAO!) -->
       <svg 
         id="hero-logo-svg" 
         viewBox="0 0 920 340" 
+        xmlns="http://www.w3.org/2000/svg"
         class="w-full h-auto max-h-[190px] sm:max-h-[250px]" 
+        role="img"
         aria-label="Logo OYAO!"
       >
-        <!-- Letra 'O' inicial (Recorte facetado estilo colagem) -->
+        <!-- Letra 'O' inicial (Polígono sólido facetado de 9 vértices) -->
         <polygon 
-          points="95,190 115,130 160,88 235,82 290,128 305,188 288,252 232,295 158,296 108,255 92,205" 
+          points="124,57 211,97 246,158 228,257 190,294 108,304 19,227 24,157 48,88" 
           fill="#ffffff" 
         />
-        
-        <!-- Letra 'Y' (Braços angulares e haste esbelta) -->
+
+        <!-- Letra 'Y' (Polígono geométrico inclinado de 8 vértices) -->
         <polygon 
-          points="282,78 328,78 368,172 414,70 452,68 392,205 388,300 352,300 354,208" 
+          points="227,89 301,67 324,95 348,52 431,68 334,303 242,308 283,194" 
           fill="#ffffff" 
         />
-        
-        <!-- Letra 'A' (Corpo recortado com contraforma interna) -->
-        <path 
-          fill="#ffffff" 
-          fill-rule="evenodd" 
-          d="M440,302 L504,78 L584,80 L642,302 L582,302 L564,204 L508,204 L490,302 Z M518,154 L554,154 L548,116 L524,116 Z" 
-        />
-        
-        <!-- Letra 'O' secundária (Segundo anel facetado) -->
+
+        <!-- Letra 'A' (Polígono sólido em chevron sem contraforma, 7 vértices com quebra sutil à esquerda) -->
         <polygon 
-          points="652,152 682,92 748,78 808,115 822,174 804,242 752,282 688,278 650,225 644,170" 
+          points="487,57 599,286 516,326 477,257 435,311 356,290 419,148" 
           fill="#ffffff" 
         />
-        
-        <!-- Ponto de Exclamação '!' (Haste e ponto destacados) -->
+
+        <!-- Letra 'O' secundária (Polígono sólido facetado de 9 vértices) -->
         <polygon 
-          points="854,58 888,64 880,248 858,244" 
+          points="690,58 772,97 807,158 789,257 753,294 674,304 587,227 592,158 616,89" 
           fill="#ffffff" 
         />
+
+        <!-- Ponto de Exclamação '!' (Haste trapezoidal inclinada + ponto circular) -->
         <polygon 
-          points="856,275 882,270 894,295 882,322 858,324 848,300" 
+          points="822,13 901,33 892,215 834,215" 
+          fill="#ffffff" 
+        />
+        <circle 
+          cx="864" 
+          cy="271" 
+          r="36" 
           fill="#ffffff" 
         />
       </svg>
