@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YAO! — Rifa v2 (Híbrida + QR Code)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body {
+      background: linear-gradient(160deg, #FF5FA2 0%, #FF2957 52%, #D0312D 100%);
+      min-height: 100vh;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+  </style>
+</head>
+<body class="text-white antialiased py-8 px-4">
+  <div class="max-w-xl mx-auto space-y-5">
+    <header class="text-center space-y-2">
+      <div class="flex justify-center"><svg viewBox="0 0 368.5 100" class="h-11 w-auto" aria-label="YAO!"><g transform="translate(0.0,0) scale(0.7143)"><path d="M 103 0 L 73 36 L 40 2 L 0 28 L 50 79 L 54 139 L 97 136 L 99 79 L 151 22 Z" fill="#FFFFFF" fill-rule="evenodd"/></g><g transform="translate(118.6,0) scale(0.6944)"><path d="M 76 0 L 43 45 L 0 125 L 51 136 L 75 107 L 100 143 L 143 123 L 106 50 Z" fill="#FFFFFF" fill-rule="evenodd"/></g><g transform="translate(228.6,0) scale(0.7299)"><path d="M 70 0 L 65 0 L 20 17 L 1 57 L 0 97 L 21 120 L 50 136 L 102 131 L 127 107 L 138 55 L 120 18 Z" fill="#FFFFFF" fill-rule="evenodd"/></g><g transform="translate(340.0,0) scale(0.7692)"><path d="M 17 95 L 5 102 L 2 109 L 2 116 L 4 122 L 14 129 L 22 129 L 29 126 L 34 121 L 36 110 L 31 100 L 24 96 Z M 0 0 L 6 86 L 30 85 L 35 5 Z" fill="#FFFFFF" fill-rule="evenodd"/></g></svg></div>
+      <p class="text-xs uppercase tracking-[0.22em] font-semibold text-white/90">
+        Rifa Teste v2 • 9 Bilhetes • R$ 15,00 cada
+      </p>
+      <div id="mode-badge" class="inline-block text-[11px] px-3 py-1 rounded-full bg-white/20 backdrop-blur">
+        Conectando...
+      </div>
+    </header>
+
+    <main class="bg-[#FAF8F5] text-[#1E2229] rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs font-semibold text-neutral-600">
+          <span>Progresso da Rifa</span>
+          <span id="prog-text">0% (0/9)</span>
+        </div>
+        <div class="w-full h-2.5 bg-neutral-200 rounded-full overflow-hidden">
+          <div id="prog-bar" class="h-full bg-[#C1272D] transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <details class="rounded-2xl bg-white border border-neutral-200 px-4 py-3 text-xs text-neutral-600">
+        <summary class="font-semibold text-[#1E2229] cursor-pointer select-none">
+          📄 Regulamento e Informações do Sorteio
+        </summary>
+        <p class="mt-2 leading-relaxed">
+          Cada bilhete custa R$ 15,00. Após escolher seus números e fazer o PIX, escolha uma das duas formas de confirmação: anexando o comprovante aqui mesmo ou confirmando para enviar pelo WhatsApp. A aprovação na planilha ocorre após conferência manual.
+        </p>
+      </details>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+        <input id="inp-busca" type="text" placeholder="Buscar número (ex: 003)..." class="flex-1 px-3.5 py-2 rounded-xl border border-neutral-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-[#C1272D]" />
+        <div class="flex rounded-xl bg-neutral-200 p-1 text-xs font-semibold">
+          <button type="button" id="tab-todos" onclick="setFiltro('todos')" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-white text-[#1E2229] shadow-sm">Todos</button>
+          <button type="button" id="tab-livres" onclick="setFiltro('livres')" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-neutral-600">Disponíveis</button>
+        </div>
+      </div>
+
+      <div id="grid-bilhetes" class="grid grid-cols-3 gap-3"></div>
+
+      <div class="rounded-2xl bg-white border border-neutral-200 p-4 space-y-3.5">
+        <div class="flex justify-between items-center text-sm">
+          <span class="text-neutral-600">Bilhetes: <strong id="sel-lista" class="text-[#1E2229]">nenhum</strong></span>
+          <span class="text-lg font-bold text-[#C1272D]" id="sel-total">R$ 0,00</span>
+        </div>
+
+        <div class="rounded-xl bg-[#FAF8F5] border border-neutral-200 p-3 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="text-xs text-neutral-600">
+              <span class="font-semibold text-[#1E2229]">Chave PIX (Banco do Brasil):</span><br />
+              <code class="text-[11px] bg-white px-1.5 py-0.5 rounded border border-neutral-200 select-all">7fdb2ca5-71dc-4c92-a1dd-a7df8c39c072</code>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button type="button" onclick="copiarPix()" id="btn-pix" class="text-xs font-semibold px-3 py-2 rounded-xl bg-neutral-900 text-white hover:bg-neutral-700 transition">
+                Copiar Chave
+              </button>
+              <button type="button" onclick="toggleQR()" id="btn-qr" class="text-xs font-semibold px-3 py-2 rounded-xl bg-[#C1272D] text-white hover:bg-[#a61f24] transition">
+                QR Code
+              </button>
+            </div>
+          </div>
+
+          <!-- Área retrátil do QR Code (aparece abaixo ao clicar) -->
+          <div id="qr-container" class="hidden pt-3 border-t border-neutral-200 flex flex-col items-center gap-2 text-center">
+            <div id="qrcode-box" class="bg-white p-3 rounded-2xl border border-neutral-200 shadow-sm"></div>
+            <p id="qr-caption" class="text-[11px] text-neutral-600 font-medium"></p>
+          </div>
+        </div>
+
+        <ol class="text-xs text-neutral-600 space-y-1 pl-1">
+          <li><strong class="text-[#C1272D]">1.</strong> Copie a chave PIX ou abra o QR Code acima e pague no app do banco.</li>
+          <li><strong class="text-[#C1272D]">2.</strong> Preencha seus dados abaixo.</li>
+          <li><strong class="text-[#C1272D]">3.</strong> Anexe o comprovante aqui <strong>ou</strong> confirme enviando pelo WhatsApp.</li>
+        </ol>
+      </div>
+
+      <form id="form-reserva" class="space-y-3">
+        <input id="inp-nome" type="text" required placeholder="Seu nome completo" class="w-full px-4 py-3 rounded-xl border border-neutral-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C1272D]" />
+        <input id="inp-whats" type="tel" required placeholder="Seu WhatsApp (com DDD)" class="w-full px-4 py-3 rounded-xl border border-neutral-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C1272D]" />
+
+        <label class="block rounded-2xl border-2 border-dashed border-neutral-300 bg-white p-4 text-center cursor-pointer hover:border-[#C1272D] transition">
+          <input id="inp-file" type="file" accept="image/jpeg,image/png,application/pdf" class="hidden" onchange="onFileChange(this)" />
+          <div class="text-xs font-semibold text-[#1E2229]" id="file-label">
+            📎 Toque para anexar o comprovante (habilita o envio abaixo)
+          </div>
+          <div class="text-[11px] text-neutral-500 mt-0.5">JPG, PNG ou PDF • até 5 MB</div>
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <button type="submit" id="btn-submit" disabled class="w-full py-3.5 px-3 rounded-xl bg-neutral-300 text-neutral-500 cursor-not-allowed font-bold text-xs sm:text-sm transition">
+            📎 Confirmar e Enviar Comprovante
+          </button>
+
+          <button type="button" id="btn-whats-confirm" onclick="confirmarViaWhatsApp()" class="w-full py-3.5 px-3 rounded-xl bg-[#1E2229] text-white font-bold text-xs sm:text-sm hover:bg-neutral-800 transition">
+            💬 Confirmar e Enviar pelo WhatsApp
+          </button>
+        </div>
+      </form>
+
+      <div id="feedback" class="hidden text-sm p-3.5 rounded-xl"></div>
+    </main>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxk8Ov1aaVaJ_PTgjXZLECQ_DyEfdajF686s6mQbcmEWdnNG_KS5FgF9nRkKO5bVObFPw/exec";
+    const WHATSAPP_DESTINO = "5541997066667";
+
+    const PIX_CHAVE = "7fdb2ca5-71dc-4c92-a1dd-a7df8c39c072";
+    const VALOR_UNITARIO = 15;
+    let filtroAtual = "todos";
+    let arquivoAnexado = null;
+    let qrVisivel = false;
+
+    let bilhetes = Array.from({ length: 9 }, (_, i) => ({
+      numero: String(i + 1).padStart(3, "0"),
+      status: "Livre",
+      valor: VALOR_UNITARIO
+    }));
+    let selecionados = new Set();
+
+    function emvField(id, val) {
+      return id + String(val.length).padStart(2, "0") + val;
+    }
+
+    function crc16ccitt(str) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+          crc &= 0xFFFF;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, "0");
+    }
+
+    function gerarPayloadPix(valor) {
+      const gui = emvField("00", "br.gov.bcb.pix");
+      const key = emvField("01", PIX_CHAVE);
+      const mai = emvField("26", gui + key);
+      let payload =
+        emvField("00", "01") +
+        mai +
+        emvField("52", "0000") +
+        emvField("53", "986");
+      if (valor > 0) {
+        payload += emvField("54", valor.toFixed(2));
+      }
+      payload +=
+        emvField("58", "BR") +
+        emvField("59", "RODRIG MELO") +
+        emvField("60", "CURITIBA") +
+        emvField("62", emvField("05", "RIFAYAO")) +
+        "6304";
+      return payload + crc16ccitt(payload);
+    }
+
+    function atualizarQR() {
+      if (!qrVisivel) return;
+      const total = selecionados.size * VALOR_UNITARIO;
+      const payload = gerarPayloadPix(total);
+      const box = document.getElementById("qrcode-box");
+      box.innerHTML = "";
+      new QRCode(box, {
+        text: payload,
+        width: 170,
+        height: 170,
+        colorDark: "#1E2229",
+        colorLight: "#FFFFFF",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      document.getElementById("qr-caption").textContent = total > 0
+        ? `PIX gerado com valor exato: R$ ${total.toFixed(2).replace(".", ",")}`
+        : "QR Code da chave PIX (selecione bilhetes acima para preencher o valor automático)";
+    }
+
+    function toggleQR() {
+      qrVisivel = !qrVisivel;
+      const cont = document.getElementById("qr-container");
+      const btn = document.getElementById("btn-qr");
+      cont.classList.toggle("hidden", !qrVisivel);
+      btn.textContent = qrVisivel ? "Ocultar QR" : "QR Code";
+      if (qrVisivel) atualizarQR();
+    }
+
+    async function carregarBilhetes() {
+      const badge = document.getElementById("mode-badge");
+      if (!APPS_SCRIPT_URL) {
+        badge.textContent = "Modo Demonstração Local";
+        renderGrid();
+        return;
+      }
+      try {
+        const res = await fetch(APPS_SCRIPT_URL);
+        const json = await res.json();
+        if (json.ok && Array.isArray(json.bilhetes)) {
+          bilhetes = json.bilhetes;
+          badge.textContent = "Conectado ao Google Sheets + Drive ao vivo";
+        }
+      } catch (err) {
+        badge.textContent = "Erro ao conectar — usando modo local";
+      }
+      renderGrid();
+    }
+
+    function setFiltro(tipo) {
+      filtroAtual = tipo;
+      document.getElementById("tab-todos").className = tipo === "todos"
+        ? "flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-white text-[#1E2229] shadow-sm"
+        : "flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-neutral-600";
+      document.getElementById("tab-livres").className = tipo === "livres"
+        ? "flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-white text-[#1E2229] shadow-sm"
+        : "flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-neutral-600";
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("grid-bilhetes");
+      const busca = document.getElementById("inp-busca").value.trim();
+      grid.innerHTML = "";
+
+      const ocupados = bilhetes.filter(b => b.status !== "Livre").length;
+      const pct = Math.round((ocupados / bilhetes.length) * 100);
+      document.getElementById("prog-bar").style.width = pct + "%";
+      document.getElementById("prog-text").textContent = `${pct}% (${ocupados}/${bilhetes.length})`;
+
+      bilhetes.forEach(b => {
+        if (filtroAtual === "livres" && b.status !== "Livre") return;
+        if (busca && !b.numero.includes(busca)) return;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isSel = selecionados.has(b.numero);
+        let cls = "py-3.5 rounded-2xl font-bold text-base border-2 transition ";
+        if (b.status === "Pago") {
+          cls += "bg-neutral-200 border-neutral-300 text-neutral-500 cursor-not-allowed line-through";
+          btn.disabled = true;
+        } else if (b.status === "Reservado") {
+          cls += "bg-amber-100 border-amber-400 text-amber-900 cursor-not-allowed";
+          btn.disabled = true;
+        } else if (isSel) {
+          cls += "bg-[#D0312D] border-[#D0312D] text-white scale-[1.03] shadow-md";
+        } else {
+          cls += "bg-white border-emerald-400 text-[#1E2229] hover:border-[#D0312D]";
+        }
+        btn.className = cls;
+        btn.innerHTML = `<div>${b.numero}</div><div class="text-[10px] font-medium opacity-75">${isSel ? "Selecionado" : b.status}</div>`;
+        btn.onclick = () => {
+          if (selecionados.has(b.numero)) selecionados.delete(b.numero);
+          else selecionados.add(b.numero);
+          atualizarResumo();
+          renderGrid();
+        };
+        grid.appendChild(btn);
+      });
+      atualizarResumo();
+    }
+
+    function atualizarResumo() {
+      const arr = Array.from(selecionados).sort();
+      document.getElementById("sel-lista").textContent = arr.length ? arr.join(", ") : "nenhum";
+      document.getElementById("sel-total").textContent = "R$ " + (arr.length * VALOR_UNITARIO).toFixed(2).replace(".", ",");
+      atualizarQR();
+    }
+
+    function atualizarBotaoUpload() {
+      const btn = document.getElementById("btn-submit");
+      if (arquivoAnexado) {
+        btn.disabled = false;
+        btn.className = "w-full py-3.5 px-3 rounded-xl bg-[#C1272D] text-white font-bold text-xs sm:text-sm hover:bg-[#a61f24] transition cursor-pointer";
+      } else {
+        btn.disabled = true;
+        btn.className = "w-full py-3.5 px-3 rounded-xl bg-neutral-300 text-neutral-500 cursor-not-allowed font-bold text-xs sm:text-sm transition";
+      }
+    }
+
+    function copiarPix() {
+      navigator.clipboard.writeText(PIX_CHAVE);
+      const btn = document.getElementById("btn-pix");
+      btn.textContent = "Copiado!";
+      setTimeout(() => btn.textContent = "Copiar Chave", 2000);
+    }
+
+    function onFileChange(input) {
+      const file = input.files[0];
+      const label = document.getElementById("file-label");
+      if (!file) {
+        arquivoAnexado = null;
+        label.textContent = "📎 Toque para anexar o comprovante (habilita o envio abaixo)";
+        atualizarBotaoUpload();
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        alert("Arquivo maior que 5 MB. Escolha uma imagem menor ou use o botão do WhatsApp.");
+        input.value = "";
+        arquivoAnexado = null;
+        atualizarBotaoUpload();
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = reader.result.split(",")[1];
+        arquivoAnexado = { nome: file.name, mimeType: file.type || "image/jpeg", base64 };
+        label.textContent = "✅ Anexado: " + file.name;
+        atualizarBotaoUpload();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function mostrarErro(msg) {
+      const fb = document.getElementById("feedback");
+      fb.className = "text-sm p-3.5 rounded-xl bg-red-100 text-red-800";
+      fb.textContent = msg;
+    }
+
+    async function enviarReserva(modo) {
+      const fb = document.getElementById("feedback");
+      const arr = Array.from(selecionados).sort();
+      const nome = document.getElementById("inp-nome").value.trim();
+      const whatsapp = document.getElementById("inp-whats").value.trim();
+
+      if (!arr.length) return mostrarErro("Selecione ao menos 1 número antes de reservar.");
+      if (!nome || !whatsapp) return mostrarErro("Preencha seu nome completo e WhatsApp.");
+      if (modo === "upload" && !arquivoAnexado) return mostrarErro("Anexe o comprovante antes de enviar.");
+
+      const btnUpload = document.getElementById("btn-submit");
+      const btnWhats = document.getElementById("btn-whats-confirm");
+      btnUpload.disabled = true;
+      btnWhats.disabled = true;
+
+      if (modo === "upload") btnUpload.textContent = "Enviando comprovante...";
+      else btnWhats.textContent = "Reservando e abrindo WhatsApp...";
+
+      try {
+        const payload = {
+          numeros: arr,
+          nome,
+          whatsapp,
+          comprovante: modo === "upload" ? arquivoAnexado : null
+        };
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (json.ok) {
+          selecionados.clear();
+          arquivoAnexado = null;
+          document.getElementById("inp-file").value = "";
+          document.getElementById("file-label").textContent = "📎 Toque para anexar o comprovante (habilita o envio abaixo)";
+          await carregarBilhetes();
+          fb.className = "text-sm p-3.5 rounded-xl bg-emerald-100 text-emerald-900 space-y-2";
+          if (modo === "upload") {
+            fb.innerHTML = `<div>✅ Reserva confirmada e comprovante salvo para: <strong>${arr.join(", ")}</strong>.</div>`;
+          } else {
+            fb.innerHTML = `<div>✅ Reserva confirmada para: <strong>${arr.join(", ")}</strong>. Envie o comprovante na janela do WhatsApp que abriu!</div>`;
+            const total = "R$ " + (arr.length * VALOR_UNITARIO).toFixed(2).replace(".", ",");
+            const msg = `Oi! Fiz a reserva do(s) número(s) ${arr.join(", ")} da Rifa YAO! (Total: ${total}) no nome de ${nome} e estou enviando o comprovante do PIX!`;
+            const base = WHATSAPP_DESTINO ? `https://wa.me/${WHATSAPP_DESTINO}` : "https://wa.me/";
+            window.open(`${base}?text=${encodeURIComponent(msg)}`, "_blank");
+          }
+        } else {
+          mostrarErro(json.error || "Não foi possível reservar.");
+        }
+      } catch (err) {
+        mostrarErro("Erro de conexão ao gravar na planilha.");
+      } finally {
+        btnWhats.disabled = false;
+        btnUpload.textContent = "📎 Confirmar e Enviar Comprovante";
+        btnWhats.textContent = "💬 Confirmar e Enviar pelo WhatsApp";
+        atualizarBotaoUpload();
+      }
+    }
+
+    document.getElementById("inp-busca").addEventListener("input", renderGrid);
+    document.getElementById("form-reserva").addEventListener("submit", (e) => {
+      e.preventDefault();
+      enviarReserva("upload");
+    });
+    function confirmarViaWhatsApp() {
+      enviarReserva("whatsapp");
+    }
+
+    carregarBilhetes();
+  </script>
+</body>
+</html>
