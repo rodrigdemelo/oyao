@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testador OYAO v1.0</title>
+<style>
+@font-face{font-family:"OYAO";src:url(data:font/woff2;base64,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) format("woff2")}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#f4f2ee;color:#161616;font:15px/1.4 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;display:grid;gap:14px}
+h1{font:400 40px/1.4 "OYAO",sans-serif;margin:0}
+textarea{width:100%;min-height:100px;padding:12px;font:18px/1.4 system-ui,sans-serif;border:1px solid #bbb;border-radius:8px;resize:vertical}
+.linha{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.tam{flex:1;min-width:240px;display:flex;gap:10px;align-items:center}
+.tam input{flex:1}
+output{min-width:52px;font-variant-numeric:tabular-nums}
+input[type=color]{width:48px;height:34px;border:0;padding:0;background:none;vertical-align:middle}
+button{font:inherit;cursor:pointer;border:1px solid #bbb;background:#fff;color:#161616;border-radius:8px;padding:6px 10px}
+#salvar{background:#161616;border-color:#161616;color:#fff;padding:10px 18px;font-weight:600}
+#salvar:disabled{opacity:.4;cursor:default}
+#palco{overflow:auto;border-radius:8px;border:1px solid #bbb;padding:12px;text-align:center;
+  background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/22px 22px}
+#palco.escuro{background:repeating-conic-gradient(#333 0 25%,#222 0 50%) 0 0/22px 22px}
+canvas{max-width:100%;height:auto;vertical-align:middle}
+small{color:#666}
+</style>
+</head>
+<body>
+<main>
+  <h1>Testador OYAO</h1>
+  <textarea id="texto" aria-label="Texto para testar">É VENTO
+YAÔ OYÁ!</textarea>
+  <div class="linha" id="teclas" aria-label="Inserir caracteres iorubá"></div>
+  <div class="linha">
+    <label class="tam">Tamanho <input type="range" id="tamanho" min="20" max="600" value="180"><output id="valor"></output></label>
+    <label>Cor <input type="color" id="cor" value="#161616"></label>
+    <label>Alinhar
+      <select id="alinhar"><option value="center">centro</option><option value="left">esquerda</option><option value="right">direita</option></select>
+    </label>
+    <label><input type="checkbox" id="escuro"> prévia em fundo escuro</label>
+  </div>
+  <div id="palco"><canvas id="tela" role="img" aria-label="Prévia do texto"></canvas></div>
+  <div class="linha">
+    <button id="salvar">Salvar PNG</button>
+    <small id="info"></small>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const texto = $('texto'), tamanho = $('tamanho'), cor = $('cor'), alinhar = $('alinhar'), tela = $('tela');
+
+for (const c of ['Ẹ','Ọ','Ṣ','Ẹ́','Ẹ̀','Ọ́','Ọ̀','Ń','Ǹ','Ḿ','M̀']) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = c;
+  b.onclick = () => { texto.setRangeText(c, texto.selectionStart, texto.selectionEnd, 'end'); texto.focus(); desenhar(); };
+  $('teclas').append(b);
+}
+
+function desenhar() {
+  const px = +tamanho.value;
+  $('valor').textContent = px + ' px';
+  const ctx = tela.getContext('2d');
+  const fonte = px + 'px OYAO';
+  const linhas = texto.value.normalize('NFC').split('\n');
+  ctx.font = fonte;
+  const medidas = linhas.map(l => ctx.measureText(l));
+  const entrelinha = px * 1.3, margem = Math.ceil(px * 0.15);
+  const larguraBloco = Math.max(0, ...medidas.map(m => m.width));
+  const fator = { left: 0, center: .5, right: 1 }[alinhar.value];
+
+  // caixa exata do desenho, para o PNG não cortar acentos nem sobrar borda
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const posicoes = linhas.map((l, i) => {
+    const m = medidas[i], x = (larguraBloco - m.width) * fator, y = i * entrelinha;
+    if (l.trim()) {
+      x0 = Math.min(x0, x - m.actualBoundingBoxLeft);
+      x1 = Math.max(x1, x + m.actualBoundingBoxRight);
+      y0 = Math.min(y0, y - m.actualBoundingBoxAscent);
+      y1 = Math.max(y1, y + m.actualBoundingBoxDescent);
+    }
+    return [x, y];
+  });
+
+  const vazio = x0 === Infinity;
+  const w = vazio ? 1 : Math.ceil(x1 - x0) + margem * 2;
+  const h = vazio ? 1 : Math.ceil(y1 - y0) + margem * 2;
+  const grande = w > 16000 || h > 16000 || w * h > 100e6;
+  $('salvar').disabled = vazio || grande;
+  if (grande) { $('info').textContent = 'Imagem grande demais: reduza o tamanho ou quebre o texto em linhas.'; return; }
+
+  tela.width = w; tela.height = h;        // redimensionar também limpa (fundo transparente)
+  ctx.font = fonte; ctx.fillStyle = cor.value; ctx.fontKerning = 'normal';
+  if (!vazio) linhas.forEach((l, i) => ctx.fillText(l, posicoes[i][0] - x0 + margem, posicoes[i][1] - y0 + margem));
+  $('info').textContent = vazio ? 'Digite algo para testar.' : `PNG de ${w} × ${h} px, fundo transparente`;
+}
+
+$('salvar').onclick = () => tela.toBlob(blob => {
+  if (!blob) { $('info').textContent = 'Não foi possível gerar a imagem. Tente um tamanho menor.'; return; }
+  const a = document.createElement('a');
+  const nome = texto.value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+  a.href = URL.createObjectURL(blob);
+  a.download = `oyao-${nome || 'texto'}.png`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}, 'image/png');
+
+[texto, tamanho, cor, alinhar].forEach(el => el.addEventListener('input', desenhar));
+$('escuro').onchange = e => $('palco').classList.toggle('escuro', e.target.checked);
+document.fonts.load('100px OYAO').then(desenhar);
+</script>
+</body>
+</html>
