@@ -1,18 +1,26 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="scroll-smooth">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OYAO!</title>
-  
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
+  <title>YAO!</title>
   <style>
-    * {
+    @font-face {
+      font-family: "OYAO";
+      src: url("data:font/woff2;base64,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") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
@@ -23,330 +31,213 @@
       min-height: 100vh;
     }
 
-    /* Canvas Fixo para renderização do degradê fluido */
+    ::selection {
+      background: #f43f5e;
+      color: #ffffff;
+    }
+
     #aura-canvas-container {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
+      inset: 0;
       overflow: hidden;
       pointer-events: none;
       z-index: 0;
       background: #ffffff;
+      contain: layout style paint;
     }
 
-    /* Esferas de cor com aceleração de hardware */
     .aura-orb-element {
       position: absolute;
       border-radius: 50%;
-      will-change: transform, opacity;
+      will-change: transform;
       transform: translate3d(0, 0, 0);
       transform-origin: center center;
       pointer-events: none;
     }
 
-    /* Logo OYAO! em corte de papel branco puro - zero sombras ou filtros */
-    .logo-papercut-flat {
-      filter: none !important;
-      box-shadow: none !important;
-      text-shadow: none !important;
-      will-change: transform;
-      transform-origin: center center;
-    }
-
-    .logo-papercut-flat svg,
-    .logo-papercut-flat path,
-    .logo-papercut-flat polygon,
-    .logo-papercut-flat circle {
-      filter: none !important;
-    }
-
-    /* Textura de granulação analógica sutil opcional */
-    .noise-overlay {
-      position: absolute;
-      top: -50%;
-      left: -50%;
-      width: 200%;
-      height: 200%;
+    #hero-logo-container {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      width: min(88vw, 620px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       pointer-events: none;
-      background-repeat: repeat;
-      mix-blend-mode: overlay;
-      opacity: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .logo-yao {
+      font-family: "OYAO", sans-serif;
+      font-weight: 400;
+      font-style: normal;
+      font-size: clamp(4.75rem, 23vw, 13.5rem);
+      line-height: 0.9;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      text-align: center;
+      white-space: nowrap;
+      filter: none;
+      text-shadow: none;
+      box-shadow: none;
+    }
+
+    .scroll-track {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      min-height: 500vh;
+      pointer-events: none;
     }
   </style>
 </head>
-
-<body class="relative selection:bg-rose-500 selection:text-white">
-
-  <!-- ========================================================= -->
-  <!-- CANVAS FIXO DO GRADIENTE VIVO MULTICAMADA                 -->
-  <!-- ========================================================= -->
+<body>
   <div id="aura-canvas-container" aria-hidden="true">
-    <!-- Camada onde os 5 círculos fluidos são renderizados -->
     <div id="orbs-render-layer"></div>
-    <div id="frosted-layer" class="absolute inset-0 pointer-events-none"></div>
-    <div id="noise-layer" class="noise-overlay" style="background-image: url('data:image/svg+xml;utf8,<svg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22><filter id=%22noise%22><feTurbulence type=%22fractalNoise%22 baseFrequency=%220.8%22 numOctaves=%223%22 stitchTiles=%22stitch%22/></filter><rect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noise)%22 opacity=%221%22/></svg>');"></div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- LOGO OYAO! CENTRALIZADA EM BRANCO PURO (SEM SOMBRAS)      -->
-  <!-- ========================================================= -->
-  <div 
-    id="hero-logo-container" 
-    class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-[88vw] max-w-[540px] sm:max-w-[620px] pointer-events-none flex items-center justify-center select-none"
-  >
-    <div id="hero-logo-inner" class="logo-papercut-flat w-full flex items-center justify-center">
-      <!-- SVG poligonal fiel à tipografia da imagem de referência (OYAO!) -->
-      <svg 
-        id="hero-logo-svg" 
-        viewBox="0 0 920 340" 
-        xmlns="http://www.w3.org/2000/svg"
-        class="w-full h-auto max-h-[190px] sm:max-h-[250px]" 
-        role="img"
-        aria-label="Logo OYAO!"
-      >
-        <!-- Letra 'O' inicial (Polígono sólido facetado de 9 vértices) -->
-        <polygon 
-          points="124,57 211,97 246,158 228,257 190,294 108,304 19,227 24,157 48,88" 
-          fill="#ffffff" 
-        />
-
-        <!-- Letra 'Y' (Polígono geométrico inclinado de 8 vértices) -->
-        <polygon 
-          points="227,89 301,67 324,95 348,52 431,68 334,303 242,308 283,194" 
-          fill="#ffffff" 
-        />
-
-        <!-- Letra 'A' (Polígono sólido em chevron sem contraforma, 7 vértices com quebra sutil à esquerda) -->
-        <polygon 
-          points="487,57 599,286 516,326 477,257 435,311 356,290 419,148" 
-          fill="#ffffff" 
-        />
-
-        <!-- Letra 'O' secundária (Polígono sólido facetado de 9 vértices) -->
-        <polygon 
-          points="690,58 772,97 807,158 789,257 753,294 674,304 587,227 592,158 616,89" 
-          fill="#ffffff" 
-        />
-
-        <!-- Ponto de Exclamação '!' (Haste trapezoidal inclinada + ponto circular) -->
-        <polygon 
-          points="822,13 901,33 892,215 834,215" 
-          fill="#ffffff" 
-        />
-        <circle 
-          cx="864" 
-          cy="271" 
-          r="36" 
-          fill="#ffffff" 
-        />
-      </svg>
-    </div>
+  <div id="hero-logo-container">
+    <h1 class="logo-yao" aria-label="YAO!">YAO!</h1>
   </div>
 
-  <!-- Trilho silencioso para navegação contínua no degradê ao rolar -->
-  <main class="relative z-10 w-full min-h-[500vh] pointer-events-none" aria-hidden="true"></main>
+  <main class="scroll-track" aria-hidden="true"></main>
 
   <script>
     (function () {
-      // Utilitários de conversão de cor
-      function hexToRgb(hex) {
-        let c = String(hex).replace("#", "").trim();
-        if (c.length === 3) c = c.split("").map(x => x + x).join("");
-        const num = parseInt(c, 16);
-        if (isNaN(num)) return { r: 255, g: 0, b: 89 };
-        return {
-          r: Math.min(255, Math.max(0, (num >> 16) & 255)),
-          g: Math.min(255, Math.max(0, (num >> 8) & 255)),
-          b: Math.min(255, Math.max(0, num & 255))
-        };
-      }
+      "use strict";
 
       function hexToRgba(hex, alpha) {
-        const { r, g, b } = hexToRgb(hex);
-        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        let c = hex.replace("#", "");
+        if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+        const num = parseInt(c, 16);
+        return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
       }
 
-      const sceneConfig = {
-        bgColor: "#ffffff",
+      const scene = {
         blendMode: "multiply",
         windIntensity: 2.5,
         windSpeed: 1.2,
-        windDirection: 45,
+        windDirectionRad: (45 * Math.PI) / 180,
         windTurbulence: 1.5,
         breathScale: 0.08
       };
 
-      // Configuração exata das 5 camadas
+      const windDirX = Math.cos(scene.windDirectionRad);
+      const windDirY = Math.sin(scene.windDirectionRad);
+
       const orbs = [
-        {
-          id: 1,
-          name: "Círculo 1 (Vermelho Topo)",
-          color: "#ff0000",
-          size: 220,
-          top: 20,
-          left: 50,
-          blur: 28,
-          opacity: 1.0,
-          parallaxSpeed: 2.0,
-          ampX: 20,
-          ampY: 35,
-          freq: 1.0,
-          phase: 0.0,
-          fadeEdge: 32
-        },
-        {
-          id: 2,
-          name: "Círculo 2 (Amarelo Centro)",
-          color: "#ffff00",
-          size: 220,
-          top: 42,
-          left: 50,
-          blur: 28,
-          opacity: 0.88,
-          parallaxSpeed: 1.5,
-          ampX: 30,
-          ampY: 20,
-          freq: 1.2,
-          phase: 1.5,
-          fadeEdge: 80
-        },
-        {
-          id: 3,
-          name: "Círculo 3 (Magenta Base)",
-          color: "#ff0059",
-          size: 220,
-          top: 104,
-          left: 50,
-          blur: 28,
-          opacity: 0.85,
-          parallaxSpeed: 0.9,
-          ampX: 20,
-          ampY: 40,
-          freq: 0.8,
-          phase: 3.0,
-          fadeEdge: 82
-        },
-        {
-          id: 4,
-          name: "Círculo 4 (Magenta Cópia)",
-          color: "#ff00ff",
-          size: 220,
-          top: 125,
-          left: 50,
-          blur: 28,
-          opacity: 0.85,
-          parallaxSpeed: 0.9,
-          ampX: 20,
-          ampY: 40,
-          freq: 0.8,
-          phase: 4.0,
-          fadeEdge: 82
-        },
-        {
-          id: 5,
-          name: "Círculo 5 (Rosa Base Final)",
-          color: "#ff7096",
-          size: 220,
-          top: 190,
-          left: 50,
-          blur: 28,
-          opacity: 1.0,
-          parallaxSpeed: 0.9,
-          ampX: 20,
-          ampY: 40,
-          freq: 0.8,
-          phase: 5.0,
-          fadeEdge: 100
-        }
+        { color: "#ff0000", size: 220, top: 20,  left: 50, blur: 28, opacity: 1.0,  parallax: 2.0, ampX: 20, ampY: 35, freq: 1.0, phase: 0.0, fadeEdge: 32 },
+        { color: "#ffff00", size: 220, top: 42,  left: 50, blur: 28, opacity: 0.88, parallax: 1.5, ampX: 30, ampY: 20, freq: 1.2, phase: 1.5, fadeEdge: 80 },
+        { color: "#ff0059", size: 220, top: 104, left: 50, blur: 28, opacity: 0.85, parallax: 0.9, ampX: 20, ampY: 40, freq: 0.8, phase: 3.0, fadeEdge: 82 },
+        { color: "#ff00ff", size: 220, top: 125, left: 50, blur: 28, opacity: 0.85, parallax: 0.9, ampX: 20, ampY: 40, freq: 0.8, phase: 4.0, fadeEdge: 82 },
+        { color: "#ff7096", size: 220, top: 190, left: 50, blur: 28, opacity: 1.0,  parallax: 0.9, ampX: 20, ampY: 40, freq: 0.8, phase: 5.0, fadeEdge: 100 }
       ];
 
-      const bgContainer = document.getElementById("aura-canvas-container");
-      const orbsRenderLayer = document.getElementById("orbs-render-layer");
+      const layer = document.getElementById("orbs-render-layer");
+      const frag = document.createDocumentFragment();
 
-      let currentScrollY = 0;
-      let targetScrollY = 0;
+      orbs.forEach((orb) => {
+        const div = document.createElement("div");
+        div.className = "aura-orb-element";
+        div.style.cssText = [
+          `width:${orb.size}vw`,
+          `height:${orb.size}vw`,
+          `margin-left:-${orb.size / 2}vw`,
+          `margin-top:-${orb.size / 2}vw`,
+          `top:${orb.top}%`,
+          `left:${orb.left}%`,
+          `opacity:${orb.opacity}`,
+          `filter:blur(${orb.blur}vw)`,
+          `mix-blend-mode:${scene.blendMode}`,
+          `background:radial-gradient(circle at center, ${orb.color} 0%, ${hexToRgba(orb.color, 0.75)} 35%, ${hexToRgba(orb.color, 0.4)} 65%, rgba(255,255,255,0) ${orb.fadeEdge}%)`
+        ].join(";");
+        orb.el = div;
+        frag.appendChild(div);
+      });
+
+      layer.appendChild(frag);
+
+      let currentScrollY = window.scrollY || 0;
+      let targetScrollY = currentScrollY;
+      let maxScroll = 1;
+      let screenFactor = 1;
       let time = 0;
+      let rafId = 0;
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      function mountOrbs() {
-        if (!orbsRenderLayer) return;
-        orbsRenderLayer.innerHTML = "";
-        
-        document.body.style.backgroundColor = sceneConfig.bgColor;
-        bgContainer.style.backgroundColor = sceneConfig.bgColor;
-
-        orbs.forEach((orb) => {
-          const div = document.createElement("div");
-          div.id = `orb-el-${orb.id}`;
-          div.className = "aura-orb-element";
-
-          div.style.width = `${orb.size}vw`;
-          div.style.height = `${orb.size}vw`;
-          div.style.marginLeft = `-${orb.size / 2}vw`;
-          div.style.marginTop = `-${orb.size / 2}vw`;
-          div.style.top = `${orb.top}%`;
-          div.style.left = `${orb.left}%`;
-          div.style.filter = `blur(${orb.blur}vw)`;
-          div.style.mixBlendMode = sceneConfig.blendMode;
-
-          const edge = orb.fadeEdge || 85;
-          div.style.background = `radial-gradient(circle at center, ${orb.color} 0%, ${hexToRgba(orb.color, 0.75)} 35%, ${hexToRgba(orb.color, 0.4)} 65%, rgba(255,255,255,0) ${edge}%)`;
-
-          orbsRenderLayer.appendChild(div);
-        });
+      function updateMetrics() {
+        maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        screenFactor = Math.max(0.4, Math.min(window.innerWidth / 1200, 1.3));
       }
 
-      function loop() {
+      function renderFrame() {
         currentScrollY += (targetScrollY - currentScrollY) * 0.08;
-
-        const maxScroll = document.documentElement.scrollHeight - window.innerHeight || 1;
         const progress = Math.min(Math.max(currentScrollY / maxScroll, 0), 1);
+        const scrollScale = 1.0 + progress * 0.2;
 
-        time += 0.015 * sceneConfig.windSpeed;
+        if (!reducedMotion) {
+          time += 0.015 * scene.windSpeed;
+        }
 
-        const rad = (sceneConfig.windDirection * Math.PI) / 180;
-        const windDirX = Math.cos(rad);
-        const windDirY = Math.sin(rad);
-        const screenFactor = Math.max(0.4, Math.min(window.innerWidth / 1200, 1.3));
+        const factor = scene.windIntensity * 0.4;
+        const turbScale = 18 * scene.windTurbulence * screenFactor;
+        const driftX = windDirX * 25 * screenFactor;
+        const driftY = windDirY * 25 * screenFactor;
 
-        orbs.forEach((orb) => {
-          const el = document.getElementById(`orb-el-${orb.id}`);
-          if (!el) return;
+        for (let i = 0; i < orbs.length; i++) {
+          const orb = orbs[i];
+          let windX = 0;
+          let windY = 0;
+          let pulse = 1.0;
 
-          const t = time * orb.freq + orb.phase;
-          const turb = (Math.sin(t * 2.3) * Math.cos(t * 1.7)) * (18 * sceneConfig.windTurbulence * screenFactor);
+          if (!reducedMotion) {
+            const t = time * orb.freq + orb.phase;
+            const turb = Math.sin(t * 2.3) * Math.cos(t * 1.7) * turbScale;
+            windX = (Math.sin(t) * orb.ampX * screenFactor + turb + driftX) * factor;
+            windY = (Math.cos(t * 0.9) * orb.ampY * screenFactor + turb * 0.7 + driftY) * factor;
+            pulse = 1.0 + Math.sin(t * 1.2) * scene.breathScale;
+          }
 
-          const windMotionX = (Math.sin(t) * orb.ampX * screenFactor + turb + windDirX * 25 * screenFactor) * (sceneConfig.windIntensity * 0.4);
-          const windMotionY = (Math.cos(t * 0.9) * orb.ampY * screenFactor + turb * 0.7 + windDirY * 25 * screenFactor) * (sceneConfig.windIntensity * 0.4);
+          const totalScale = (pulse * scrollScale).toFixed(4);
+          const finalX = windX.toFixed(2);
+          const finalY = (-(currentScrollY * orb.parallax) + windY).toFixed(2);
 
-          const pulse = 1.0 + Math.sin(t * 1.2) * sceneConfig.breathScale;
-          const scrollScale = 1.0 + (progress * 0.2);
-          const totalScale = pulse * scrollScale;
+          orb.el.style.transform = `translate3d(${finalX}px, ${finalY}px, 0) scale(${totalScale})`;
+        }
 
-          const scrollOffsetY = -(currentScrollY * orb.parallaxSpeed);
+        if (!reducedMotion && !document.hidden) {
+          rafId = requestAnimationFrame(renderFrame);
+        } else {
+          rafId = 0;
+        }
+      }
 
-          const finalX = windMotionX;
-          const finalY = scrollOffsetY + windMotionY;
-
-          el.style.transform = `translate3d(${finalX}px, ${finalY}px, 0px) scale(${totalScale})`;
-          el.style.opacity = orb.opacity;
-        });
-
-        requestAnimationFrame(loop);
+      function startLoop() {
+        if (!rafId && !document.hidden) {
+          rafId = requestAnimationFrame(renderFrame);
+        }
       }
 
       window.addEventListener("scroll", () => {
-        targetScrollY = window.pageYOffset || document.documentElement.scrollTop;
+        targetScrollY = window.scrollY || 0;
+        if (reducedMotion && !rafId) rafId = requestAnimationFrame(renderFrame);
       }, { passive: true });
 
-      window.onload = function () {
-        targetScrollY = window.pageYOffset || document.documentElement.scrollTop;
-        currentScrollY = targetScrollY;
+      window.addEventListener("resize", updateMetrics, { passive: true });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        } else {
+          startLoop();
+        }
+      });
 
-        mountOrbs();
-        loop();
-      };
+      updateMetrics();
+      renderFrame();
     })();
   </script>
 </body>
