@@ -509,6 +509,7 @@
 
     .swatch-free { background: rgba(255, 255, 255, 0.18); }
     .swatch-sel  { background: var(--white); }
+    .swatch-mine { background: var(--accent-pink); }
     .swatch-res  { background: rgba(120, 18, 27, 0.30); }
     .swatch-paid { background: rgba(120, 18, 27, 0.26); }
     .swatch-bar-paid { background: var(--white); }
@@ -568,6 +569,16 @@
       background: var(--white);
       color: var(--ink-sunset);
       transform: scale(1.04);
+    }
+
+    .num-tile.is-mine {
+      background: var(--accent-pink);
+      color: var(--ink-sunset);
+    }
+
+    .num-tile.is-mine:hover {
+      background: rgba(255, 158, 210, 0.72);
+      transform: scale(1.03);
     }
 
     .num-tile.is-reserved {
@@ -963,7 +974,7 @@
           <div id="banner-reserva-ativa" class="active-banner is-hidden">
             <div>
               <strong>Reserva em aberto (<span id="banner-total"></span>):</strong>
-              Escolha mais números para somar ou volte direto para o PIX.
+              Clique nos números rosa na grade para desistir, escolha novos para somar ou volte para o PIX.
               <div id="banner-nums" class="ticket-chips" aria-label="Números da reserva em aberto"></div>
             </div>
             <button type="button" id="btn-ir-pix-banner" class="btn-cutout btn-sunset">
@@ -984,6 +995,7 @@
             <div class="legend" aria-label="Legenda de status">
               <span class="legend-item"><i class="swatch swatch-free"></i>Livre</span>
               <span class="legend-item"><i class="swatch swatch-sel"></i>Selecionado</span>
+              <span class="legend-item"><i class="swatch swatch-mine"></i>Minha reserva</span>
               <span class="legend-item"><i class="swatch swatch-res"></i>Reservado</span>
               <span class="legend-item"><i class="swatch swatch-paid"></i>Pago</span>
             </div>
@@ -1144,6 +1156,17 @@
       valor: VALOR_UNITARIO
     }));
     const selecionados = new Set();
+    const paraRemover = new Set();
+
+    function getMinhaReservaSet() {
+      return new Set(reserva && Array.isArray(reserva.numeros) ? reserva.numeros : []);
+    }
+
+    function getNumerosFinais() {
+      const mantidos = (reserva && Array.isArray(reserva.numeros) ? reserva.numeros : [])
+        .filter((n) => !paraRemover.has(n));
+      return [...new Set([...mantidos, ...Array.from(selecionados)])].sort();
+    }
 
     // Fundo Aura Gradient animado
     (function initAuraBg() {
@@ -1374,6 +1397,7 @@
           nome,
           whatsapp,
           selecionados: Array.from(selecionados),
+          paraRemover: Array.from(paraRemover),
           reserva,
           etapa: etapaAtual,
           savedAt: Date.now()
@@ -1392,6 +1416,9 @@
         if (Array.isArray(dados.selecionados)) {
           dados.selecionados.forEach((n) => selecionados.add(String(n).padStart(3, "0")));
         }
+        if (Array.isArray(dados.paraRemover)) {
+          dados.paraRemover.forEach((n) => paraRemover.add(String(n).padStart(3, "0")));
+        }
         if (dados.reserva && Array.isArray(dados.reserva.numeros) && dados.reserva.numeros.length) {
           reserva = dados.reserva;
           if (dados.etapa === "pagamento") etapaAtual = "pagamento";
@@ -1403,27 +1430,43 @@
       const dock = document.getElementById("floating-dock");
       if (!dock) return;
       const emEtapaReserva = !document.getElementById("etapa-reserva").classList.contains("is-hidden");
-      if (!emEtapaReserva || selecionados.size === 0 || formVisivel) {
+      const temAlteracao = selecionados.size > 0 || paraRemover.size > 0;
+      if (!emEtapaReserva || !temAlteracao || formVisivel) {
         dock.classList.add("is-hidden");
         return;
       }
-      const arr = Array.from(selecionados).sort();
+      const arr = reserva && reserva.numeros.length ? getNumerosFinais() : Array.from(selecionados).sort();
       const chipsWrap = document.getElementById("dock-chips");
       chipsWrap.innerHTML = "";
-      const visiveis = arr.slice(0, 4);
-      visiveis.forEach((n) => {
-        const chip = document.createElement("span");
-        chip.className = "ticket-chip on-light";
-        chip.textContent = n;
-        chipsWrap.appendChild(chip);
-      });
-      if (arr.length > 4) {
-        const more = document.createElement("span");
-        more.className = "dock-more";
-        more.textContent = `+${arr.length - 4}`;
-        chipsWrap.appendChild(more);
+      if (arr.length === 0) {
+        const info = document.createElement("span");
+        info.className = "dock-more";
+        info.textContent = "Reserva zerada";
+        chipsWrap.appendChild(info);
+      } else {
+        const visiveis = arr.slice(0, 4);
+        visiveis.forEach((n) => {
+          const chip = document.createElement("span");
+          chip.className = "ticket-chip on-light";
+          chip.textContent = n;
+          chipsWrap.appendChild(chip);
+        });
+        if (arr.length > 4) {
+          const more = document.createElement("span");
+          more.className = "dock-more";
+          more.textContent = `+${arr.length - 4}`;
+          chipsWrap.appendChild(more);
+        }
       }
       document.getElementById("dock-total").textContent = formatarBRL(arr.length * VALOR_UNITARIO);
+      const btnDock = document.getElementById("btn-dock-reservar");
+      if (btnDock) {
+        if (reserva && reserva.numeros.length) {
+          btnDock.textContent = arr.length === 0 ? "LIBERAR ↓" : "ATUALIZAR ↓";
+        } else {
+          btnDock.textContent = "RESERVAR ↓";
+        }
+      }
       dock.classList.remove("is-hidden");
     }
 
@@ -1456,6 +1499,11 @@
           if (!reserva.numeros.length) {
             reserva = null;
             etapaAtual = "reserva";
+          }
+        }
+        for (const n of Array.from(paraRemover)) {
+          if (!reserva || !reserva.numeros.includes(n)) {
+            paraRemover.delete(n);
           }
         }
         salvarEstadoLocal();
@@ -1491,6 +1539,7 @@
 
       const tabTodos = document.getElementById("tab-todos");
       if (tabTodos) tabTodos.textContent = `Todos (${bilhetes.length})`;
+      const minhaReserva = getMinhaReservaSet();
 
       bilhetes.forEach((b) => {
         if (filtroAtual === "livres" && b.status !== "Livre") return;
@@ -1501,11 +1550,30 @@
         btn.type = "button";
         btn.textContent = b.numero;
         const isSel = selecionados.has(b.numero);
+        const isMine = b.status === "Reservado" && minhaReserva.has(b.numero);
+        const isDrop = isMine && paraRemover.has(b.numero);
 
         if (b.status === "Pago") {
           btn.className = "num-tile is-paid";
           btn.disabled = true;
           btn.setAttribute("aria-label", `Número ${b.numero} (pago)`);
+        } else if (isMine) {
+          if (isDrop) {
+            btn.className = "num-tile is-free";
+            btn.setAttribute("aria-pressed", "false");
+            btn.title = "Removido da sua reserva — clique para manter";
+            btn.setAttribute("aria-label", `Número ${b.numero} (removido, clique para manter)`);
+          } else {
+            btn.className = "num-tile is-mine";
+            btn.setAttribute("aria-pressed", "true");
+            btn.title = "Sua reserva — clique para desistir deste número";
+            btn.setAttribute("aria-label", `Número ${b.numero} (sua reserva, clique para desistir)`);
+          }
+          btn.addEventListener("click", () => {
+            if (paraRemover.has(b.numero)) paraRemover.delete(b.numero);
+            else paraRemover.add(b.numero);
+            renderGrid();
+          });
         } else if (b.status === "Reservado") {
           btn.className = "num-tile is-reserved";
           btn.disabled = true;
@@ -1535,27 +1603,52 @@
       const btn = document.getElementById("btn-reservar");
       if (!btn) return;
       if (reserva && reserva.numeros.length > 0) {
-        btn.textContent = selecionados.size > 0
-          ? "Somar Números e Ir para o PIX"
-          : "Voltar para o PIX da minha reserva";
+        const temAlteracao = selecionados.size > 0 || paraRemover.size > 0;
+        const finais = getNumerosFinais();
+        if (temAlteracao) {
+          btn.textContent = finais.length === 0
+            ? "Liberar Minha Reserva"
+            : "Atualizar Reserva e Ir para o PIX";
+        } else {
+          btn.textContent = "Voltar para o PIX da minha reserva";
+        }
       } else {
         btn.textContent = "Reservar Números e Ir para o PIX";
+      }
+      const btnBanner = document.getElementById("btn-ir-pix-banner");
+      if (btnBanner && reserva && reserva.numeros.length > 0) {
+        const temAlteracao = selecionados.size > 0 || paraRemover.size > 0;
+        const finais = getNumerosFinais();
+        btnBanner.textContent = temAlteracao
+          ? (finais.length === 0 ? "Liberar reserva" : "Atualizar e Ir para o PIX")
+          : "Ir para o PIX";
       }
     }
 
     function atualizarResumo() {
-      const arr = Array.from(selecionados).sort();
-      const qtd = arr.length;
-      const total = formatarBRL(qtd * VALOR_UNITARIO);
-      document.getElementById("sel-summary").textContent =
-        `${qtd} ${qtd === 1 ? "número selecionado" : "números selecionados"} • ${total}`;
       const selList = document.getElementById("sel-list");
-      if (qtd > 0) {
-        renderTicketChips(selList, arr, "on-dark");
+      if (reserva && reserva.numeros.length > 0) {
+        const finais = getNumerosFinais();
+        const qtd = finais.length;
+        const total = formatarBRL(qtd * VALOR_UNITARIO);
+        document.getElementById("sel-summary").textContent =
+          `${qtd} ${qtd === 1 ? "número na sua reserva" : "números na sua reserva"} • ${total}`;
+        if (qtd > 0) {
+          renderTicketChips(selList, finais, "on-dark");
+        } else {
+          selList.textContent = "Todos os números foram desmarcados. Clique abaixo para liberar a reserva.";
+        }
       } else {
-        selList.textContent = reserva && reserva.numeros.length
-          ? "Nenhum número novo selecionado — você pode ir direto para o PIX."
-          : "Clique nos números livres acima para selecionar.";
+        const arr = Array.from(selecionados).sort();
+        const qtd = arr.length;
+        const total = formatarBRL(qtd * VALOR_UNITARIO);
+        document.getElementById("sel-summary").textContent =
+          `${qtd} ${qtd === 1 ? "número selecionado" : "números selecionados"} • ${total}`;
+        if (qtd > 0) {
+          renderTicketChips(selList, arr, "on-dark");
+        } else {
+          selList.textContent = "Clique nos números livres acima para selecionar.";
+        }
       }
       atualizarBotaoReservar();
       atualizarDockFlutuante();
@@ -1564,6 +1657,7 @@
 
     function limparSelecao() {
       selecionados.clear();
+      paraRemover.clear();
       renderGrid();
     }
 
@@ -1691,7 +1785,13 @@
     document.getElementById("mode-badge").addEventListener("click", carregarBilhetes);
     document.getElementById("inp-busca").addEventListener("input", renderGrid);
     document.getElementById("btn-limpar").addEventListener("click", limparSelecao);
-    document.getElementById("btn-ir-pix-banner").addEventListener("click", irParaPagamento);
+    document.getElementById("btn-ir-pix-banner").addEventListener("click", () => {
+      if (selecionados.size > 0 || paraRemover.size > 0) {
+        document.getElementById("form-reservar").requestSubmit();
+      } else {
+        irParaPagamento();
+      }
+    });
     document.getElementById("btn-voltar-grade").addEventListener("click", voltarParaGrade);
     document.getElementById("btn-pix").addEventListener("click", () => copiarPix("btn-pix", "Copiar Chave"));
     document.getElementById("btn-copiar-pix-direto").addEventListener("click", () => copiarPix("btn-copiar-pix-direto", "Copiar Chave PIX"));
@@ -1705,21 +1805,67 @@
       btn.addEventListener("click", () => setFiltro(btn.dataset.filter));
     });
 
-    // ETAPA 1: Reservar números antes de mostrar PIX (ou voltar direto para o PIX se já houver reserva e 0 novos)
+    // ETAPA 1: Reservar números, atualizar troca/desistência ou voltar direto para o PIX
     document.getElementById("form-reservar").addEventListener("submit", async (e) => {
       e.preventDefault();
       limparFeedback();
-      const arr = Array.from(selecionados).sort();
+      const adicionar = Array.from(selecionados).sort();
+      const remover = Array.from(paraRemover).sort();
 
-      if (!arr.length && reserva && reserva.numeros.length > 0) {
+      if (reserva && reserva.numeros.length > 0 && !adicionar.length && !remover.length) {
         irParaPagamento();
         return;
       }
 
-      const nome = document.getElementById("inp-nome").value.trim();
-      const whatsapp = document.getElementById("inp-whats").value.replace(/\D/g, "");
+      const nome = document.getElementById("inp-nome").value.trim() || (reserva ? reserva.nome : "");
+      const whatsapp = document.getElementById("inp-whats").value.replace(/\D/g, "") || (reserva ? reserva.whatsapp : "");
 
-      if (!arr.length) return mostrarErro("Selecione ao menos 1 número antes de reservar.");
+      if (reserva && reserva.numeros.length > 0) {
+        if (adicionar.length && !nome) return mostrarErro("Preencha seu nome completo.");
+        if (whatsapp.length < 10 || whatsapp.length > 13) return mostrarErro("WhatsApp inválido. Inclua o DDD.");
+
+        const btn = document.getElementById("btn-reservar");
+        btn.disabled = true;
+        btn.textContent = "Atualizando reserva...";
+
+        try {
+          const res = await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({ acao: "atualizar_reserva", adicionar, remover, nome, whatsapp })
+          });
+          const json = await res.json();
+          if (json.ok) {
+            const finais = getNumerosFinais();
+            selecionados.clear();
+            paraRemover.clear();
+            if (finais.length === 0) {
+              reserva = null;
+              etapaAtual = "reserva";
+              await carregarBilhetes();
+              atualizarBannerReserva();
+              atualizarResumo();
+              const fb = document.getElementById("feedback");
+              fb.className = "feedback-box is-success";
+              fb.textContent = "Sua reserva foi liberada e os números voltaram a ficar disponíveis.";
+            } else {
+              reserva = { numeros: finais, nome, whatsapp };
+              await carregarBilhetes();
+              irParaPagamento();
+            }
+          } else {
+            await carregarBilhetes();
+            mostrarErro(json.error || "Não foi possível atualizar a reserva.");
+          }
+        } catch (err) {
+          mostrarErro("Erro de conexão ao gravar na planilha. Verifique sua internet e tente novamente.");
+        } finally {
+          btn.disabled = false;
+          atualizarBotaoReservar();
+        }
+        return;
+      }
+
+      if (!adicionar.length) return mostrarErro("Selecione ao menos 1 número antes de reservar.");
       if (!nome) return mostrarErro("Preencha seu nome completo.");
       if (whatsapp.length < 10 || whatsapp.length > 13) return mostrarErro("WhatsApp inválido. Inclua o DDD.");
 
@@ -1730,17 +1876,13 @@
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
-          body: JSON.stringify({ acao: "reservar", numeros: arr, nome, whatsapp })
+          body: JSON.stringify({ acao: "reservar", numeros: adicionar, nome, whatsapp })
         });
         const json = await res.json();
         if (json.ok) {
-          if (reserva && reserva.whatsapp === whatsapp) {
-            reserva.numeros = [...new Set([...reserva.numeros, ...arr])].sort();
-            reserva.nome = nome;
-          } else {
-            reserva = { numeros: arr, nome, whatsapp };
-          }
+          reserva = { numeros: adicionar, nome, whatsapp };
           selecionados.clear();
+          paraRemover.clear();
           await carregarBilhetes();
           irParaPagamento();
         } else {
